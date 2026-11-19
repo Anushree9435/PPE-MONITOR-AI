@@ -1,0 +1,25 @@
+# PPE Compliance Class Definitions
+# Mapped to single-stage object detection heads
+
+classes:
+  0: helmet
+  1: no_helmet
+  2: vest
+  3: no_vest
+  4: gloves
+  5: person
+
+# Compliance rules:
+# A 'person' is COMPLIANT if they have:
+#   - an associated 'helmet' (and no 'no_helmet')
+#   - an associated 'vest' (and no 'no_vest')
+# If 'gloves' are evaluated, also requires 'gloves'.
+# Any detection of 'no_helmet' or 'no_vest' directly flags a critical safety violation.
+
+colors:
+  helmet: [46, 204, 113]       # Green
+  no_helmet: [231, 76, 60]     # Red
+  vest: [52, 152, 219]         # Blue
+  no_vest: [230, 126, 34]      # Orange
+  gloves: [155, 89, 182]       # Purple
+  person: [241, 196, 15]       # Yellow

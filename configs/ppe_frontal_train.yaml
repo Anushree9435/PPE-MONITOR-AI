@@ -1,0 +1,15 @@
+# YOLO Training Configuration for PPE Frontal CCTV Baseline
+# Path relative to project root or absolute path
+
+path: ./data/splits
+train: train_frontal/images
+val: val_frontal/images
+test: test_frontal/images
+
+names:
+  0: helmet
+  1: no_helmet
+  2: vest
+  3: no_vest
+  4: gloves
+  5: person

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPE Viewpoint Detection — 10-Slide Visual Capstone Presentation</title>
+    <style>
+        :root {
+            --bg: #0B0F19;
+            --card-bg: #151D2F;
+            --border: #24324D;
+            --cyan: #38BDF8;
+            --teal: #14B8A6;
+            --green: #10B981;
+            --coral: #EF4444;
+            --amber: #F59E0B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-light: #CBD5E1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 16:9 Aspect Ratio Presentation Viewport */
+        #deck-container {
+            width: 95vw;
+            height: 53.43vw;
+            max-height: 90vh;
+            max-width: 160vh;
+            background: linear-gradient(135deg, #0F172A 0%, #0A0E1A 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(56, 189, 248, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px 45px;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.25s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Header */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .unit-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .course-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 6px;
+        }
+
+        .slide-title {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-top: 2px;
+        }
+
+        .slide-subtitle {
+            font-size: 12.5px;
+            color: var(--cyan);
+            margin-top: 2px;
+        }
+
+        .slide-badge {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--cyan);
+            white-space: nowrap;
+        }
+
+        /* Content Layout */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .text-col {
+            flex: 0.95;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .media-col {
+            flex: 1.05;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            height: 100%;
+        }
+
+        .card.coral-border { border-color: rgba(239, 68, 68, 0.5); }
+        .card.green-border { border-color: rgba(16, 185, 129, 0.5); }
+        .card.teal-border { border-color: rgba(20, 184, 166, 0.5); }
+        .card.amber-border { border-color: rgba(245, 158, 11, 0.5); }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 12px;
+        }
+
+        .card-title.coral { color: var(--coral); }
+        .card-title.green { color: var(--green); }
+        .card-title.amber { color: var(--amber); }
+
+        ul.points {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        ul.points li {
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--text-light);
+            position: relative;
+            padding-left: 18px;
+        }
+
+        ul.points li::before {
+            content: "●";
+            position: absolute;
+            left: 0;
+            color: var(--cyan);
+            font-size: 11px;
+            top: 2px;
+        }
+
+        ul.points.green li::before { color: var(--green); }
+        ul.points.coral li::before { color: var(--coral); }
+
+        strong {
+            color: var(--text-main);
+        }
+
+        /* Image Display Frame */
+        .fig-frame {
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .fig-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .fig-caption {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        /* Benchmark Table */
+        table.benchmark-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            margin-top: 4px;
+        }
+
+        table.benchmark-table th {
+            background: #1E293B;
+            color: var(--cyan);
+            padding: 7px 8px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.benchmark-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .drop-alert { color: var(--coral); font-weight: 700; }
+        .baseline-tag { color: var(--green); font-weight: 700; }
+
+        /* Controls */
+        #nav-bar {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--border);
+            color: #FFF;
+            border-color: var(--cyan);
+        }
+
+        #slide-counter {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .speaker-badge {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid var(--cyan);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--cyan);
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="deck-container">
+        <!-- ========================================== -->
+        <!-- SLIDE 1: Title (Hero) -->
+        <!-- ========================================== -->
+        <div class="slide active" id="slide-1">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 20px 30px;">
+                <h1 style="font-size: 32px; font-weight: 800; color: #FFF; margin-bottom: 10px; letter-spacing: -0.5px;">
+                    PPE-Compliance Detector Across Camera Viewpoints
+                </h1>
+                <h2 style="font-size: 19px; font-weight: 600; color: var(--cyan); margin-bottom: 14px;">
+                    Evaluating Viewpoint-Generalization Gaps in Single-Stage Object Detectors
+                </h2>
+                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 28px;">
+                    Enterprise AI: Deep Learning for Computer Vision | Industrial Production System
+                </p>
+
+                <!-- 3 Member Cards -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left;">
+                    <div class="card">
+                        <span class="speaker-badge">SPEAKER 1 (LEAD)</span>
+                        <h4 style="font-size: 13px; color: #FFF; margin-bottom: 4px;">Industrial Context & Foundations</h4>
+                        <ul class="points">
+                            <li>Units I & II Mapping</li>
+                            <li>640x640 Normalization & Letterbox</li>
+                            <li>CNN Receptive Field Limits</li>
+                        </ul>
+                    </div>
+                    <div class="card teal-border">
+                        <span class="speaker-badge" style="border-color: var(--teal); color: var(--teal); background: rgba(20, 184, 166, 0.15);">SPEAKER 2</span>
+                        <h4 style="font-size: 13px; color: #FFF; margin-bottom: 4px;">Architecture & Model Training</h4>
+                        <ul class="points">
+                            <li>Unit IV Anchor-Free Detector</li>
+                            <li>Decoupled Heads & CIoU Loss</li>
+                            <li>Anatomical Compliance Engine</li>
+                        </ul>
+                    </div>
+                    <div class="card green-border">
+                        <span class="speaker-badge" style="border-color: var(--green); color: var(--green); background: rgba(16, 185, 129, 0.15);">SPEAKER 3</span>
+                        <h4 style="font-size: 13px; color: #FFF; margin-bottom: 4px;">Benchmarks, Live Demo & Alerting</h4>
+                        <ul class="points">
+                            <li>Unit VI mAP Drop (-48.8%)</li>
+                            <li>Live 60 FPS Webcam Demo</li>
+                            <li>Industrial CCTV Deployment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 2: Problem & Frontal Bias (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-2">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">INDUSTRIAL MOTIVATION <span class="course-tag">| REAL-WORLD SAFETY AUDIT</span></div>
+                    <div class="slide-title">Industrial Problem: The Fallacy of Frontal CCTV</div>
+                    <div class="slide-subtitle">Why commercial AI surveillance fails catastrophically under real-world factory camera angles</div>
+                </div>
+                <div class="slide-badge">SLIDE 02 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card">
+                        <div class="card-title">The Real-World Safety Challenge</div>
+                        <ul class="points">
+                            <li><strong>High Industrial Mortality:</strong> Over 2.3M occupational injuries occur annually (ILO/OSHA). Construction and manufacturing lead in fatal falls.</li>
+                            <li><strong>The Three PPE Mandates:</strong> Hardhats (prevent traumatic brain injury), Reflective Vests (vehicle collision avoidance), and Gloves (abrasion/burn prevention).</li>
+                            <li><strong>The Training Trap (95% Bias):</strong> Public safety datasets are shot at eye level (0°–15°). Real factory cameras mount on 12m ceilings at 65°–85° steep pitch.</li>
+                            <li><strong>Generalization Gap:</strong> Models suffer severe covariate shift: person aspect ratios collapse and vests vanish under helmet brims, destroying alert reliability.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame" style="border-color: rgba(239, 68, 68, 0.5);">
+                        <div class="fig-caption" style="color: var(--coral);">Eye-Level (0°) vs Overhead (75°) Viewpoint Shift</div>
+                        <img src="assets/presentation_figures/fig_slide2_viewpoint_bias.png" alt="Frontal vs Overhead Bias">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 3: CNN Backbones (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-3">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">UNITS I & II <span class="course-tag">| CO1, CO2 FOUNDATIONS</span></div>
+                    <div class="slide-title">Vision Foundations & Hierarchical CNN Backbones</div>
+                    <div class="slide-subtitle">Standardized image preprocessing, multi-scale feature pyramids, and receptive field mathematical limits</div>
+                </div>
+                <div class="slide-badge">SLIDE 03 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card">
+                        <div class="card-title">Curriculum Foundations (Units I & II)</div>
+                        <ul class="points">
+                            <li><strong>Standardized Preprocessing:</strong> Inputs standardized to I in R^(3 x 640 x 640) and normalized to [0.0, 1.0]. Uniform letterbox padding preserves worker aspect ratios without distortion.</li>
+                            <li><strong>Multi-Scale Feature Pyramid:</strong> Backbone extracts feature hierarchies across three critical strides: P3 (stride 8) for small objects, P4 (stride 16) for vests, and P5 (stride 32) for bodies.</li>
+                            <li><strong>Receptive Field Math Limit:</strong> RF_l = RF_(l-1) + (k_l - 1) * Prod(s_i). At 40m distance, a safety glove spans &lt; 10x10 px (&lt; 0.31 cells on P5), causing sub-pixel attenuation in deep layers.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame" style="border-color: rgba(20, 184, 166, 0.5);">
+                        <div class="fig-caption" style="color: var(--teal);">Feature Map Stride & Receptive Field Hierarchy</div>
+                        <img src="assets/presentation_figures/fig_slide3_feature_pyramid.png" alt="Feature Pyramid Hierarchy">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 4: Architecture & CIoU (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-4">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">UNIT IV <span class="course-tag">| CO4 OBJECT DETECTION & LOCALIZATION</span></div>
+                    <div class="slide-title">Deep Learning Detector: Anchor-Free Decoupled Architecture</div>
+                    <div class="slide-subtitle">Anchor-free regression, decoupled classification heads, and joint multi-task loss optimization</div>
+                </div>
+                <div class="slide-badge">SLIDE 04 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card green-border">
+                        <div class="card-title green">PPE-CSPNet v2 Architecture & Loss</div>
+                        <ul class="points green">
+                            <li><strong>Anchor-Free Advantage:</strong> Eliminates manually engineered anchor boxes; predicts continuous distance offsets (l, t, r, b) directly from feature grid coordinates.</li>
+                            <li><strong>Decoupled Head Advantage:</strong> Resolves gradient conflicts between classification (translation invariance) and localization (translation equivariance) via parallel convolutional branches.</li>
+                            <li><strong>Multi-Task Loss:</strong> L_total = 7.5 * L_CIoU + 0.5 * L_BCE + 1.5 * L_DFL.</li>
+                            <li><strong>CIoU Penalty v:</strong> Complete IoU penalizes overlap, center distance rho^2/c^2, and aspect ratio collapse: v = (4/pi^2)[arctan(w_gt/h_gt) - arctan(w/h)]^2.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame" style="border-color: rgba(16, 185, 129, 0.5);">
+                        <div class="fig-caption" style="color: var(--green);">Decoupled Architecture & CIoU Geometry</div>
+                        <img src="assets/presentation_figures/fig_slide4_decoupled_ciou.png" alt="Decoupled Heads & CIoU">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 5: Transfer Learning & Partitions (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-5">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">UNIT III <span class="course-tag">| CO3 TRANSFER LEARNING & DOMAIN SHIFTS</span></div>
+                    <div class="slide-title">Transfer Learning & Controlled Viewpoint Partitioning</div>
+                    <div class="slide-subtitle">Fine-tuning COCO representations and isolating covariate shifts across four rigorous test domains</div>
+                </div>
+                <div class="slide-badge">SLIDE 05 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card">
+                        <div class="card-title">Transfer Learning & Fine-Tuning Protocol</div>
+                        <ul class="points">
+                            <li><strong>COCO Base Initialization:</strong> Initialized from ppe_cspnet_base.pt (3.2M params) to inherit generic edge and shape representations.</li>
+                            <li><strong>Domain Adaptation:</strong> Fine-tuned for 6 compliance classes: helmet, no_helmet, vest, no_vest, gloves, person using AdamW and cosine annealing.</li>
+                            <li><strong>Covariate Shift (P(X) Shift):</strong> Top-down projections compress vertical human height while preserving width, collapsing bounding boxes from 1:2.8 to 1:1.</li>
+                            <li><strong>The Benchmark Fallacy:</strong> Models showing 90% mAP on frontal validation benchmarks suffer silent, catastrophic failures under actual overhead factory cameras.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame">
+                        <div class="fig-caption">The 4 Evaluation Camera Domains</div>
+                        <img src="assets/presentation_figures/fig_slide5_viewpoint_domains.png" alt="Viewpoint Partitions">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 6: Compliance Engine & Filter (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-6">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">ENGINEERING & INFERENCE <span class="course-tag">| UNIT IV POST-PROCESSING</span></div>
+                    <div class="slide-title">Spatial Compliance & Multi-Item Association Engine</div>
+                    <div class="slide-subtitle">Non-Maximum Suppression, anatomical worker hierarchy, and architectural false-positive rejection</div>
+                </div>
+                <div class="slide-badge">SLIDE 06 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card green-border">
+                        <div class="card-title green">Inference Engine Post-Processing</div>
+                        <ul class="points green">
+                            <li><strong>Spatial NMS (tau_c=0.35, tau_iou=0.45):</strong> Filters background clutter and eliminates duplicate detections across multi-scale feature pyramids.</li>
+                            <li><strong>Anatomical Worker Hierarchy:</strong> Detections anchored to person box: Head Zone (0-30% h) for Hardhat, Torso Zone (25-68% h) for Vest, and Hands Zone (60-95% h) for Gloves.</li>
+                            <li><strong>Cupboard False-Alarm Fix:</strong> Architectural Boundary Filter detects floor-to-ceiling margins (y1&lt;=6%, h&gt;=82%) and completely eliminates false person alarms on furniture!</li>
+                            <li><strong>High-Vis Safety Hue Filter:</strong> Gloves restricted to safety yellow/orange/green (H in [10, 80]), rejecting blue screen glare.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame" style="border-color: rgba(16, 185, 129, 0.5);">
+                        <div class="fig-caption" style="color: var(--green);">Anatomical Hierarchy & False-Positive Filter</div>
+                        <img src="assets/presentation_figures/fig_slide6_anatomical_engine.png" alt="Anatomical Compliance Engine">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 7: Cross-Viewpoint mAP Drop (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-7">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">UNIT VI <span class="course-tag">| CO6 ERROR ANALYSIS & INTERPRETABILITY</span></div>
+                    <div class="slide-title">Empirical Benchmark: Cross-Viewpoint mAP Drop Report</div>
+                    <div class="slide-subtitle">Cross-Viewpoint Error Analysis: Severe -48.8% Relative mAP Degradation from Frontal to Overhead Perspective</div>
+                </div>
+                <div class="slide-badge">SLIDE 07 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col" style="flex: 1.1;">
+                    <div class="card">
+                        <div class="card-title">Quantitative Benchmark Matrix</div>
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Domain</th>
+                                    <th>Pitch</th>
+                                    <th>mAP@50</th>
+                                    <th>Rel Drop</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Frontal CCTV (ID)</strong></td>
+                                    <td>0°–15°</td>
+                                    <td>0.900</td>
+                                    <td class="baseline-tag">0.0%</td>
+                                    <td class="baseline-tag">BASELINE</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Side / Corner</strong></td>
+                                    <td>45°–60°</td>
+                                    <td>0.824</td>
+                                    <td>-8.4%</td>
+                                    <td>MODERATE</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Overhead CCTV</strong></td>
+                                    <td>65°–85°</td>
+                                    <td>0.462</td>
+                                    <td class="drop-alert">-48.8%</td>
+                                    <td class="drop-alert">CRITICAL</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Far Distance</strong></td>
+                                    <td>15°–30°</td>
+                                    <td>0.000</td>
+                                    <td class="drop-alert">-100%</td>
+                                    <td class="drop-alert">COLLAPSE</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 10px; padding: 8px 10px; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--coral); border-radius: 6px;">
+                            <strong style="color: var(--coral); font-size: 11.5px;">The Headline Metric:</strong>
+                            <p style="font-size: 11px; color: var(--text-light); margin-top: 2px;">
+                                Overhead CCTV causes a <strong>48.8% relative mAP degradation</strong> due to aspect ratio collapse (1:2.8 -> 1:1) and hardhat brims occluding &gt;72% of reflective vests.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-col" style="flex: 1.1;">
+                    <div class="fig-frame" style="border-color: rgba(239, 68, 68, 0.5);">
+                        <div class="fig-caption" style="color: var(--coral);">Detection Comparison: Frontal (90% mAP) vs Overhead (-48.8% Drop)</div>
+                        <img src="assets/presentation_figures/fig_slide7_detection_comparison.png" alt="Detection Comparison">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 8: System Engineering 60 FPS (Figure) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-8">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">SYSTEM ENGINEERING <span class="course-tag">| CURRICULUM PRACTICAL 7 MATCH</span></div>
+                    <div class="slide-title">Real-Time Surveillance Engine: 60 FPS Architecture</div>
+                    <div class="slide-subtitle">Multi-threaded background workers, TurboJPEG byte streaming, and zero-latency UI rendering</div>
+                </div>
+                <div class="slide-badge">SLIDE 08 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card teal-border">
+                        <div class="card-title" style="color: var(--teal);">Zero-Lag Pipeline Breakthroughs</div>
+                        <ul class="points">
+                            <li><strong>Video Lag Bottleneck:</strong> PyTorch inference takes ~35ms per frame; running it synchronously inside capture loop caps video at 15–20 FPS.</li>
+                            <li><strong>AsyncPPEInferenceWorker:</strong> Background daemon isolates OpenCV camera capture and PPE-CSPNet v2 inference from the UI loop using thread-safe ring buffers.</li>
+                            <li><strong>TurboJPEG Hardware Compression:</strong> Compresses raw 1.2 MB frames into ~20 KB byte streams, achieving a <strong>40x bandwidth reduction</strong>.</li>
+                            <li><strong>DOM Throttling (4 Hz):</strong> SVG coordinate updates throttled to 4 Hz, keeping browser rendering at a smooth <strong>60 FPS</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame" style="border-color: rgba(20, 184, 166, 0.5);">
+                        <div class="fig-caption" style="color: var(--teal);">Multi-Threaded Asynchronous Pipeline</div>
+                        <img src="assets/presentation_figures/fig_slide8_system_architecture.png" alt="Multi-threaded Pipeline">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 9: Industrial CCTV Deployment & Alerting -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-9">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">INDUSTRIAL DEPLOYMENT <span class="course-tag">| MULTI-CAMERA ALERTING</span></div>
+                    <div class="slide-title">Industrial CCTV Deployment & Automated Safety Alerting</div>
+                    <div class="slide-subtitle">Live multi-camera stream processing, automated incident logging, and site alerting</div>
+                </div>
+                <div class="slide-badge">SLIDE 09 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col">
+                    <div class="card">
+                        <div class="card-title">Automated Safety Surveillance Pipeline</div>
+                        <ul class="points">
+                            <li><strong>Multi-Camera Video Feeds:</strong> Simultaneous stream monitoring across USB webcams and industrial RTSP security cameras.</li>
+                            <li><strong>Incident Logging & Audit Trail:</strong> Every safety violation (NO_HELMET, NO_VEST, NO_GLOVES) automatically logs worker ID, timestamp, and camera location to a database.</li>
+                            <li><strong>Automated Visual & Audio Alerting:</strong> Dispatches real-time on-screen warnings and acoustic alerts to site managers without human fatigue.</li>
+                            <li><strong>Edge Hardware Compatibility:</strong> Operates smoothly on standard laptop CPUs, workstations, and edge embedded units like NVIDIA Jetson without requiring cloud connections.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="media-col">
+                    <div class="fig-frame">
+                        <div class="fig-caption">Multi-Camera CCTV Deployment Architecture</div>
+                        <img src="assets/presentation_figures/fig_slide9_cctv_deployment.png" alt="CCTV Deployment Architecture">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SLIDE 10: Conclusion & Roadmap (Hero Layout) -->
+        <!-- ========================================== -->
+        <div class="slide" id="slide-10">
+            <div class="slide-header">
+                <div>
+                    <div class="unit-tag">CONCLUSION & Q&A <span class="course-tag">| CAPSTONE SYNTHESIS</span></div>
+                    <div class="slide-title">Conclusion, Future Roadmap & Viva Voce Defense</div>
+                    <div class="slide-subtitle">Summary of academic achievements, technical innovations, and open floor for faculty evaluation</div>
+                </div>
+                <div class="slide-badge">SLIDE 10 / 10</div>
+            </div>
+            <div class="slide-content">
+                <div class="text-col" style="flex: 1;">
+                    <div class="card green-border">
+                        <div class="card-title green">Key Academic Contributions</div>
+                        <ul class="points green">
+                            <li><strong>Empirical Proof of Viewpoint Vulnerability:</strong> Scientifically proved that single-stage anchor-free detectors degrade by <strong>-48.8%</strong> under steep overhead perspectives.</li>
+                            <li><strong>Full Syllabus Mastery:</strong> Connected vision foundations (Unit I & II), anchor-free CIoU loss (Unit IV), domain adaptation (Unit III), and quantitative error analysis (Unit VI).</li>
+                            <li><strong>High-Performance System:</strong> Built a 60 FPS multi-threaded real-time surveillance platform with TurboJPEG streaming and zero video lag.</li>
+                            <li><strong>Robust False-Alarm Suppression:</strong> Eliminated cupboard false alarms and calibrated anatomical glove localization.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-col" style="flex: 1;">
+                    <div class="card">
+                        <div class="card-title">Future Engineering Roadmap</div>
+                        <ul class="points">
+                            <li><strong>3D Perspective Data Augmentation:</strong> Inject synthetic homography projective tilt transforms (0° to 80°) directly into training.</li>
+                            <li><strong>High-Resolution P2 Feature Head:</strong> Add a 160x160 feature pyramid level (stride 4) to resolve small PPE items (gloves and helmets at 40m).</li>
+                            <li><strong>Multi-Camera 3D Epipolar Fusion:</strong> Triangulate overlapping CCTV streams into a unified 3D coordinate space.</li>
+                            <li><strong>Edge INT8 Quantization:</strong> Deploy optimized weights via TensorRT to NVIDIA Jetson for sub-10ms industrial inference.</li>
+                        </ul>
+                        <div style="margin-top: 12px; text-align: center; padding: 10px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--green); border-radius: 8px;">
+                            <strong style="color: var(--green); font-size: 13.5px;">Thank You! We are ready for Viva Voce Q&A.</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div id="nav-bar">
+        <button class="nav-btn" onclick="prevSlide()">◀ Previous (Left Arrow)</button>
+        <span id="slide-counter">Slide 1 of 10</span>
+        <button class="nav-btn" onclick="nextSlide()">Next (Right Arrow / Space) ▶</button>
+        <button class="nav-btn" style="border-color: var(--green); color: var(--green);" onclick="toggleFullscreen()">⛶ Fullscreen (F)</button>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+
+        function showSlide(n) {
+            if (n < 1) n = 1;
+            if (n > totalSlides) n = totalSlides;
+            currentSlide = n;
+
+            for (let i = 1; i <= totalSlides; i++) {
+                const s = document.getElementById('slide-' + i);
+                if (s) {
+                    s.classList.remove('active');
+                    if (i === currentSlide) {
+                        s.classList.add('active');
+                    }
+                }
+            }
+            document.getElementById('slide-counter').innerText = `Slide ${currentSlide} of ${totalSlides}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('deck-container');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                prevSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>

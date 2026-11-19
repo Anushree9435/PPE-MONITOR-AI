@@ -1,0 +1,35 @@
+# Cross-Viewpoint & Distance Benchmark Configuration
+# Defines evaluation datasets to study viewpoint-generalization gaps
+
+splits:
+  frontal_baseline:
+    name: "Frontal / Eye-Level CCTV"
+    image_dir: "data/splits/test_frontal/images"
+    label_dir: "data/splits/test_frontal/labels"
+    viewpoint_type: "in_distribution"
+    camera_angle_deg: "0 - 15 deg"
+    description: "Standard CCTV mounted near eye level. High person visibility, clear vertical aspect ratio."
+
+  overhead_topdown:
+    name: "Overhead / Ceiling-Mounted"
+    image_dir: "data/splits/test_overhead/images"
+    label_dir: "data/splits/test_overhead/labels"
+    viewpoint_type: "out_of_distribution_angle"
+    camera_angle_deg: "65 - 90 deg"
+    description: "Bird's eye perspective. Severe foreshortening, person aspect ratio collapses to ~1:1, vests heavily occluded by shoulders/heads."
+
+  side_angled:
+    name: "Side / High-Corner Angled"
+    image_dir: "data/splits/test_side/images"
+    label_dir: "data/splits/test_side/labels"
+    viewpoint_type: "out_of_distribution_angle"
+    camera_angle_deg: "40 - 60 deg"
+    description: "Corner mounted oblique viewpoint. Asymmetric limbs, single-side vest visibility, partial self-occlusion."
+
+  far_distance:
+    name: "Far-Field / Long-Distance CCTV"
+    image_dir: "data/splits/test_far_distance/images"
+    label_dir: "data/splits/test_far_distance/labels"
+    viewpoint_type: "out_of_distribution_distance"
+    camera_angle_deg: "15 - 30 deg"
+    description: "Workers far from camera (<40px height). Severe spatial resolution drop, testing anchor/feature map scale limits."
