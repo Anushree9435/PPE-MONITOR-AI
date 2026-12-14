@@ -1,0 +1,247 @@
+{
+    "model_weights": "weights/best_ppe_detector.pt",
+    "classes": [
+        "helmet",
+        "no_helmet",
+        "vest",
+        "no_vest",
+        "gloves",
+        "person"
+    ],
+    "splits": {
+        "frontal_baseline": {
+            "name": "Frontal CCTV (In-Distribution)",
+            "angle": "0-15 deg",
+            "metrics": {
+                "mAP50": 0.35161702386343857,
+                "mAP50_95": 0.27553193112976704,
+                "per_class_ap50": {
+                    "helmet": 0.16406627530749288,
+                    "no_helmet": 0.15570672713529857,
+                    "vest": 0.8893424036281178,
+                    "no_vest": 0.04121173710972217,
+                    "gloves": 0.0,
+                    "person": 0.859375
+                },
+                "per_class_ap_range": {
+                    "helmet": 0.11969268277972515,
+                    "no_helmet": 0.07868480725623583,
+                    "vest": 0.7822403042530437,
+                    "no_vest": 0.007894690507167061,
+                    "gloves": 0.0,
+                    "person": 0.6646791019824306
+                }
+            },
+            "sample_count": 30
+        },
+        "overhead_topdown": {
+            "name": "Overhead / Ceiling-Mounted (OOD Pitch)",
+            "angle": "65-85 deg",
+            "metrics": {
+                "mAP50": 0.032070568214181874,
+                "mAP50_95": 0.006932575170138365,
+                "per_class_ap50": {
+                    "helmet": 0.003880872799171453,
+                    "no_helmet": 0.0,
+                    "vest": 0.17603213699272813,
+                    "no_vest": 0.0,
+                    "gloves": 0.0,
+                    "person": 0.012510399493191672
+                },
+                "per_class_ap_range": {
+                    "helmet": 0.001602856709886308,
+                    "no_helmet": 0.0,
+                    "vest": 0.03748076471968098,
+                    "no_vest": 0.0,
+                    "gloves": 0.0,
+                    "person": 0.002511829591262901
+                }
+            },
+            "sample_count": 30
+        },
+        "side_angled": {
+            "name": "Side / High-Corner Angled (OOD Yaw)",
+            "angle": "45-60 deg",
+            "metrics": {
+                "mAP50": 0.38123464528373474,
+                "mAP50_95": 0.2851947681420311,
+                "per_class_ap50": {
+                    "helmet": 0.4492421828609907,
+                    "no_helmet": 0.0,
+                    "vest": 0.8797022308874255,
+                    "no_vest": 0.07520092915214867,
+                    "gloves": 0.03225806451612903,
+                    "person": 0.8510044642857143
+                },
+                "per_class_ap_range": {
+                    "helmet": 0.29051904186691624,
+                    "no_helmet": 0.0,
+                    "vest": 0.7429289067414577,
+                    "no_vest": 0.01518815331010453,
+                    "gloves": 0.029032258064516127,
+                    "person": 0.6335002488691922
+                }
+            },
+            "sample_count": 30
+        },
+        "far_distance": {
+            "name": "Far-Distance CCTV (OOD Scale)",
+            "angle": "15-30 deg (30-50m)",
+            "metrics": {
+                "mAP50": 7.659313725490196e-05,
+                "mAP50_95": 3.0637254901960784e-05,
+                "per_class_ap50": {
+                    "helmet": 0.0,
+                    "no_helmet": 0.0,
+                    "vest": 0.0,
+                    "no_vest": 0.0,
+                    "gloves": 0.0,
+                    "person": 0.00045955882352941176
+                },
+                "per_class_ap_range": {
+                    "helmet": 0.0,
+                    "no_helmet": 0.0,
+                    "vest": 0.0,
+                    "no_vest": 0.0,
+                    "gloves": 0.0,
+                    "person": 0.0001838235294117647
+                }
+            },
+            "sample_count": 30
+        }
+    },
+    "viewpoint_drops": {
+        "overhead_topdown": {
+            "baseline_mAP50": 0.35161702386343857,
+            "viewpoint_mAP50": 0.032070568214181874,
+            "absolute_mAP_drop": 0.3195464556492567,
+            "relative_mAP_drop_pct": 90.87911959955686,
+            "per_class_drops": {
+                "helmet": {
+                    "baseline_ap50": 0.16406627530749288,
+                    "viewpoint_ap50": 0.003880872799171453,
+                    "abs_drop": 0.16018540250832142,
+                    "rel_drop_pct": 97.63457005902161
+                },
+                "no_helmet": {
+                    "baseline_ap50": 0.15570672713529857,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.15570672713529857,
+                    "rel_drop_pct": 100.0
+                },
+                "vest": {
+                    "baseline_ap50": 0.8893424036281178,
+                    "viewpoint_ap50": 0.17603213699272813,
+                    "abs_drop": 0.7133102666353897,
+                    "rel_drop_pct": 80.2064833213174
+                },
+                "no_vest": {
+                    "baseline_ap50": 0.04121173710972217,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.04121173710972217,
+                    "rel_drop_pct": 100.0
+                },
+                "gloves": {
+                    "baseline_ap50": 0.0,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.0,
+                    "rel_drop_pct": 0.0
+                },
+                "person": {
+                    "baseline_ap50": 0.859375,
+                    "viewpoint_ap50": 0.012510399493191672,
+                    "abs_drop": 0.8468646005068083,
+                    "rel_drop_pct": 98.54424442261043
+                }
+            }
+        },
+        "side_angled": {
+            "baseline_mAP50": 0.35161702386343857,
+            "viewpoint_mAP50": 0.38123464528373474,
+            "absolute_mAP_drop": -0.02961762142029617,
+            "relative_mAP_drop_pct": -8.42326150618893,
+            "per_class_drops": {
+                "helmet": {
+                    "baseline_ap50": 0.16406627530749288,
+                    "viewpoint_ap50": 0.4492421828609907,
+                    "abs_drop": -0.28517590755349786,
+                    "rel_drop_pct": -173.81750577260405
+                },
+                "no_helmet": {
+                    "baseline_ap50": 0.15570672713529857,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.15570672713529857,
+                    "rel_drop_pct": 100.0
+                },
+                "vest": {
+                    "baseline_ap50": 0.8893424036281178,
+                    "viewpoint_ap50": 0.8797022308874255,
+                    "abs_drop": 0.009640172740692288,
+                    "rel_drop_pct": 1.0839663892517337
+                },
+                "no_vest": {
+                    "baseline_ap50": 0.04121173710972217,
+                    "viewpoint_ap50": 0.07520092915214867,
+                    "abs_drop": -0.0339891920424265,
+                    "rel_drop_pct": -82.47454348243959
+                },
+                "gloves": {
+                    "baseline_ap50": 0.0,
+                    "viewpoint_ap50": 0.03225806451612903,
+                    "abs_drop": -0.03225806451612903,
+                    "rel_drop_pct": -3225806.4516129033
+                },
+                "person": {
+                    "baseline_ap50": 0.859375,
+                    "viewpoint_ap50": 0.8510044642857143,
+                    "abs_drop": 0.008370535714285698,
+                    "rel_drop_pct": 0.9740259740259721
+                }
+            }
+        },
+        "far_distance": {
+            "baseline_mAP50": 0.35161702386343857,
+            "viewpoint_mAP50": 7.659313725490196e-05,
+            "absolute_mAP_drop": 0.3515404307261837,
+            "relative_mAP_drop_pct": 99.97821688597061,
+            "per_class_drops": {
+                "helmet": {
+                    "baseline_ap50": 0.16406627530749288,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.16406627530749288,
+                    "rel_drop_pct": 100.0
+                },
+                "no_helmet": {
+                    "baseline_ap50": 0.15570672713529857,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.15570672713529857,
+                    "rel_drop_pct": 100.0
+                },
+                "vest": {
+                    "baseline_ap50": 0.8893424036281178,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.8893424036281178,
+                    "rel_drop_pct": 100.0
+                },
+                "no_vest": {
+                    "baseline_ap50": 0.04121173710972217,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.04121173710972217,
+                    "rel_drop_pct": 100.0
+                },
+                "gloves": {
+                    "baseline_ap50": 0.0,
+                    "viewpoint_ap50": 0.0,
+                    "abs_drop": 0.0,
+                    "rel_drop_pct": 0.0
+                },
+                "person": {
+                    "baseline_ap50": 0.859375,
+                    "viewpoint_ap50": 0.00045955882352941176,
+                    "abs_drop": 0.8589154411764706,
+                    "rel_drop_pct": 99.94652406417111
+                }
+            }
+        }
+    }
+}

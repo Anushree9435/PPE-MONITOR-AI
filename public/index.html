@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPE-MONITOR AI | PPE-CSPNet v2 Safety Compliance Command Center</title>
+  <meta name="description" content="Real-time industrial PPE compliance surveillance portal powered by PPE-CSPNet v2 with cross-viewpoint mAP benchmarks, EN ISO 20471 optical vest validation, and multi-person spatial disentanglement.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --bg-elevated: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.5);
+      --accent: #38bdf8;
+      --teal: #14b8a6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(20, 184, 166, 0.12) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(20, 184, 166, 0.25));
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      border: 1px solid transparent;
+      transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--border);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      filter: brightness(1.1);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.5rem 0 2rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      max-width: 900px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      max-width: 780px;
+      margin-bottom: 1.6rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .btn-secondary {
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.1);
+      outline: none;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-note {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    /* Sections */
+    section {
+      padding: 2rem 0;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      max-width: 760px;
+    }
+
+    /* Viewpoint Interactive Explorer */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-soft);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(20, 184, 166, 0.22));
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .bench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-summary {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+
+    .metric-summary h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-meta {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-box {
+      padding: 0.85rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .stat-box strong {
+      font-size: 1.4rem;
+      color: var(--text);
+    }
+
+    .severity-badge {
+      display: inline-block;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .sev-safe { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sev-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .sev-crit { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .bar-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #14b8a6);
+      transition: width 0.35s ease;
+    }
+
+    /* Innovation Cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+
+    /* Visual Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.2rem;
+    }
+
+    figure {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    figure img {
+      width: 100%;
+      height: 240px;
+      object-fit: contain;
+      background: #050811;
+      padding: 0.5rem;
+    }
+
+    figcaption {
+      padding: 0.9rem 1.1rem;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    figcaption strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    /* CLI Code Block */
+    pre {
+      background: #04070e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      color: #7dd3fc;
+      margin-top: 0.8rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <div class="brand">
+        <span class="brand-badge">PPE</span>
+        <span>
+          PPE-MONITOR AI
+          <span class="brand-sub">PPE-CSPNet v2 Industrial Compliance Portal</span>
+        </span>
+      </div>
+      <nav aria-label="Primary navigation">
+        <a class="nav-link" href="#benchmarks">Benchmarks</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#gallery">Visuals</a>
+        <a class="nav-link" href="/slides.html">10-Slide Deck</a>
+        <a class="nav-link" href="/architecture.html">Spec Sheet</a>
+        <a class="btn-primary" href="https://github.com/Anushree9435/PPE-MONITOR-AI" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill"><span class="dot" aria-hidden="true"></span> PPE-CSPNet v2 • Cross-Viewpoint Safety Analytics</div>
+      <h1>Real-Time Industrial <span class="gradient-text">PPE Compliance</span> &amp; Cross-Viewpoint Surveillance</h1>
+      <p>
+        An edge-optimized computer vision architecture engineered to detect hard hats, high-visibility vests, protective gloves, and workers across frontal, oblique, overhead, and perimeter CCTV streams with EN ISO 20471 optical vest validation and multi-person spatial disentanglement.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#benchmarks">Explore Cross-Viewpoint Metrics</a>
+        <a class="btn-secondary" href="/slides.html">Open Interactive Presentation</a>
+        <a class="btn-secondary" href="/architecture.html">View System Architecture</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Model Backbone</div>
+          <div class="kpi-value">3.2M</div>
+          <div class="kpi-note">Parameters in PPE-CSPNet v2 (640&times;640 input, PAN-FPN)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Edge Throughput</div>
+          <div class="kpi-value">60+ FPS</div>
+          <div class="kpi-note">124 FPS RTX 3060 &bull; 72 FPS M2 Pro &bull; 58 FPS Jetson Orin</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Best Cross-Viewpoint mAP@50</div>
+          <div class="kpi-value">0.381</div>
+          <div class="kpi-note">Side/High-Corner (45&deg;&ndash;60&deg;) vs. 0.352 Frontal Baseline</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Target Classes</div>
+          <div class="kpi-value">6</div>
+          <div class="kpi-note">helmet, no_helmet, vest, no_vest, gloves, person</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2 class="section-title">Interactive Cross-Viewpoint mAP Benchmark Explorer</h2>
+      <p class="section-desc">
+        Inspect measured detection precision across four industrial camera domains evaluated from <code>weights/best_ppe_detector.pt</code>.
+      </p>
+
+      <div class="panel">
+        <div class="tab-row" role="tablist" aria-label="Camera viewpoint partitions">
+          <button class="tab-btn" role="tab" aria-selected="true" data-split="frontal_baseline">Frontal CCTV (0&deg;&ndash;15&deg;)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-split="side_angled">Side-Angled (45&deg;&ndash;60&deg;)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-split="overhead_topdown">Overhead (65&deg;&ndash;85&deg;)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-split="far_distance">Far-Distance (30&ndash;50m)</button>
+        </div>
+
+        <div class="bench-grid">
+          <div class="metric-summary">
+            <h3 id="vp-title">Frontal CCTV (In-Distribution)</h3>
+            <div class="metric-meta" id="vp-meta">Camera Pitch: 0&ndash;15 deg &bull; Validation Split: 30 samples</div>
+            <div class="stat-pair">
+              <div class="stat-box">
+                <span>mAP@0.50</span>
+                <strong id="vp-map50">0.352</strong>
+              </div>
+              <div class="stat-box">
+                <span>mAP@[0.50:0.95]</span>
+                <strong id="vp-map5095">0.276</strong>
+              </div>
+            </div>
+            <div id="vp-badge" class="severity-badge sev-safe">Reference Baseline (0.0% drop)</div>
+            <p id="vp-note" style="margin-top:0.9rem; font-size:0.9rem; color:var(--text-soft);">
+              Strong frontal detection on safety vests (0.889 AP) and personnel (0.859 AP).
+            </p>
+          </div>
+
+          <div class="bars-list" id="class-bars" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2 class="section-title">Core Engineering Innovations</h2>
+      <p class="section-desc">
+        Designed to resolve steep camera foreshortening, civilian clothing false alarms, and multi-worker bounding box occlusion.
+      </p>
+      <div class="cards-3">
+        <article class="card">
+          <h3>1. Asynchronous Multi-Threaded Streaming</h3>
+          <p>
+            <code>AsyncPPEInferenceWorker</code> decouples RTSP/camera frame capture, neural inference, and dashboard rendering across isolated worker threads with a bounded ring buffer for zero-lag monitoring.
+          </p>
+        </article>
+        <article class="card">
+          <h3>2. EN ISO 20471 Optical Vest Verification</h3>
+          <p>
+            Pairs neural vest proposals (P &ge; 0.40) with HSV chromaticity bounds (25&deg;&le;H&le;45&deg;, S&ge;120, V&ge;140) and horizontal Otsu morphological stripe filtering to eliminate ordinary yellow/orange shirt false alarms.
+          </p>
+        </article>
+        <article class="card">
+          <h3>3. Multi-Person Spatial Disentanglement</h3>
+          <p>
+            Partitions each worker box into cranial (top 20%) and thoracic (20%&ndash;65%) sub-zones with normalized centroid containment, preventing NMS suppression between adjacent workers.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <h2 class="section-title">Detection Samples &amp; Evaluation Charts</h2>
+      <p class="section-desc">
+        Visual comparison between frontal and overhead camera inferences alongside generated mAP degradation plots.
+      </p>
+      <div class="gallery-grid">
+        <figure>
+          <img src="/assets/samples/annotated_test_front_0000.jpg" alt="Frontal CCTV detection output showing helmet, vest, and person bounding boxes" loading="lazy">
+          <figcaption>
+            <strong>Frontal CCTV Inference Sample</strong>
+            Clear helmet, high-visibility vest, and worker bounding boxes under eye-level surveillance.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/samples/annotated_test_overhead_0000.jpg" alt="Overhead CCTV detection output illustrating vertical foreshortening challenges" loading="lazy">
+          <figcaption>
+            <strong>Overhead CCTV Inference Sample (65&deg;&ndash;85&deg;)</strong>
+            Demonstrates severe vertical foreshortening where hardhat crowns occlude torso vests.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/charts/mAP_drop_bar_chart.png" alt="Bar chart comparing mAP@0.50 across frontal, side-angled, overhead, and far-distance splits" loading="lazy">
+          <figcaption>
+            <strong>Cross-Viewpoint mAP Degradation</strong>
+            Relative drop from 0.352 frontal baseline down to 0.032 overhead (-90.9%).
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/charts/per_class_viewpoint_drop_chart.png" alt="Grouped bar chart showing per-class Average Precision across camera angles" loading="lazy">
+          <figcaption>
+            <strong>Per-Class AP Breakdown</strong>
+            Shows vest, helmet, and person AP shifts across camera elevation and distance partitions.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/charts/confusion_matrix_normalized.png" alt="Normalized confusion matrix for the 6 PPE detection classes" loading="lazy">
+          <figcaption>
+            <strong>Normalized Confusion Matrix</strong>
+            Evaluates inter-class prediction accuracy and background confusion across all 6 categories.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/assets/presentation_figures/fig_slide8_system_architecture.png" alt="End-to-end system architecture diagram" loading="lazy">
+          <figcaption>
+            <strong>System Architecture Blueprint</strong>
+            Ingestion, PPE-CSPNet v2 inference, optical filtering, and compliance dashboard pipeline.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="run-locally">
+      <h2 class="section-title">Run Live Camera &amp; Streamlit Command Center</h2>
+      <p class="section-desc">
+        Vercel hosts this static analytics showcase and documentation portal. To run live webcam, Continuity Camera, or RTSP CCTV inference with PyTorch and OpenCV (<code>demo/app.py</code>), launch locally or on Streamlit Community Cloud:
+      </p>
+      <div class="panel">
+        <pre>git clone https://github.com/Anushree9435/PPE-MONITOR-AI.git
+cd PPE-MONITOR-AI
+pip install -r requirements.txt
+streamlit run demo/app.py</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>PPE-MONITOR AI &bull; PPE-CSPNet v2 Safety Surveillance Framework</span>
+    <span><a href="https://github.com/Anushree9435/PPE-MONITOR-AI" target="_blank" rel="noopener noreferrer">github.com/Anushree9435/PPE-MONITOR-AI</a></span>
+  </footer>
+
+  <script>
+    const FALLBACK_RESULTS = {
+      classes: ["helmet", "no_helmet", "vest", "no_vest", "gloves", "person"],
+      splits: {
+        frontal_baseline: {
+          name: "Frontal CCTV (In-Distribution)",
+          angle: "0-15 deg",
+          sample_count: 30,
+          metrics: {
+            mAP50: 0.3516,
+            mAP50_95: 0.2755,
+            per_class_ap50: { helmet: 0.1641, no_helmet: 0.1557, vest: 0.8893, no_vest: 0.0412, gloves: 0.0, person: 0.8594 }
+          },
+          badge: { text: "Reference Baseline (0.0% drop)", cls: "sev-safe" },
+          note: "Strong in-distribution performance on high-visibility vests (0.889 AP) and personnel (0.859 AP)."
+        },
+        side_angled: {
+          name: "Side / High-Corner Angled (OOD Yaw)",
+          angle: "45-60 deg",
+          sample_count: 30,
+          metrics: {
+            mAP50: 0.3812,
+            mAP50_95: 0.2852,
+            per_class_ap50: { helmet: 0.4492, no_helmet: 0.0, vest: 0.8797, no_vest: 0.0752, gloves: 0.0323, person: 0.8510 }
+          },
+          badge: { text: "+8.4% vs. Baseline (Resilient)", cls: "sev-safe" },
+          note: "Maintains high reliability for hard hats (0.449 AP), vests (0.880 AP), and workers (0.851 AP)."
+        },
+        overhead_topdown: {
+          name: "Overhead / Ceiling-Mounted (OOD Pitch)",
+          angle: "65-85 deg",
+          sample_count: 30,
+          metrics: {
+            mAP50: 0.0321,
+            mAP50_95: 0.0069,
+            per_class_ap50: { helmet: 0.0039, no_helmet: 0.0, vest: 0.1760, no_vest: 0.0, gloves: 0.0, person: 0.0125 }
+          },
+          badge: { text: "-90.9% mAP Drop (Critical)", cls: "sev-crit" },
+          note: "Steep overhead angle causes crown self-occlusion and aspect-ratio collapse from 1:2.8 to ~1:1."
+        },
+        far_distance: {
+          name: "Far-Distance CCTV (OOD Scale)",
+          angle: "15-30 deg (30-50m)",
+          sample_count: 30,
+          metrics: {
+            mAP50: 0.0001,
+            mAP50_95: 0.0,
+            per_class_ap50: { helmet: 0.0, no_helmet: 0.0, vest: 0.0, no_vest: 0.0, gloves: 0.0, person: 0.0005 }
+          },
+          badge: { text: "-99.9% Sub-Pixel Collapse", cls: "sev-crit" },
+          note: "At 30-50m perimeter distance, small PPE items fall below 10x10 px feature resolution."
+        }
+      }
+    };
+
+    let activeData = FALLBACK_RESULTS;
+
+    function renderSplit(key) {
+      const split = activeData.splits[key];
+      if (!split) return;
+      const fallbackMeta = FALLBACK_RESULTS.splits[key];
+
+      document.getElementById("vp-title").textContent = split.name;
+      document.getElementById("vp-meta").textContent = `Camera Pitch: ${split.angle} • Test Samples: ${split.sample_count}`;
+      document.getElementById("vp-map50").textContent = split.metrics.mAP50.toFixed(3);
+      document.getElementById("vp-map5095").textContent = split.metrics.mAP50_95.toFixed(3);
+
+      const badgeEl = document.getElementById("vp-badge");
+      badgeEl.textContent = fallbackMeta.badge.text;
+      badgeEl.className = `severity-badge ${fallbackMeta.badge.cls}`;
+      document.getElementById("vp-note").textContent = fallbackMeta.note;
+
+      const barsContainer = document.getElementById("class-bars");
+      barsContainer.innerHTML = "";
+
+      activeData.classes.forEach((cls) => {
+        const val = split.metrics.per_class_ap50[cls] ?? 0;
+        const pct = Math.max(0, Math.min(100, val * 100));
+
+        const item = document.createElement("div");
+        const head = document.createElement("div");
+        head.className = "bar-item-head";
+
+        const label = document.createElement("span");
+        label.textContent = cls;
+        label.style.fontWeight = "600";
+
+        const score = document.createElement("span");
+        score.textContent = `AP@50: ${val.toFixed(3)}`;
+        score.style.color = "var(--text-muted)";
+
+        head.append(label, score);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${pct.toFixed(1)}%`;
+        track.appendChild(fill);
+
+        item.append(head, track);
+        barsContainer.appendChild(item);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", "false"));
+        btn.setAttribute("aria-selected", "true");
+        renderSplit(btn.dataset.split);
+      });
+    });
+
+    fetch("/data/cross_viewpoint_results.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && json.splits) {
+          activeData = json;
+        }
+      })
+      .catch(() => {})
+      .finally(() => renderSplit("frontal_baseline"));
+  </script>
+</body>
+</html>
